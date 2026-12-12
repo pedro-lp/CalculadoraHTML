@@ -1,85 +1,189 @@
-var primerNumero = false;//declaracion de variables iniciales en falso
-var segundoNumero = false;
-var signo = false;
-var pulsoSigno = false;//detecta cuando se termino de ingresar la primer cantidad
-var signoOcupado = false;//solo permite introducir un operador a la vez
+// Estado de la calculadora
+var acumulado = null;//primer numero ya capturado (numero) o null
+var signo = null;//operador pendiente (+ - * /) o null
+var entrada = "";//digitos que se estan escribiendo
+var reemplazar = false;//true cuando se muestra un resultado: el siguiente digito inicia numero nuevo
+var enError = false;//true cuando se muestra "Error"
 
-function numeroNuevo(idElemento) {//captura los numeros
-  if (document.getElementById("resultado").value === "Error") {
-    document.getElementById("resultado").value = "";
-  }
-  if (pulsoSigno) {//se captura el segundo numero
-    signoOcupado = true;
-    if (segundoNumero == false) {
-      document.getElementById("resultado").value = idElemento;//escribe la cantidad      
-    } else {
-      document.getElementById("resultado").value += idElemento;//concatena la cantidad
-    }
-    segundoNumero = document.getElementById("resultado").value;//asigna valor
-  } else {//se captura el primer numero
-    document.getElementById("resultado").value += idElemento;//concatena la cantidad
-    primerNumero = document.getElementById("resultado").value;//asigna valor
+var MAX_DIGITOS = 15;//largo maximo de lo que se escribe
+var MAX_FACTORIAL = 170;//170! es el mayor factorial finito en JavaScript
+
+// Muestra un texto en la pantalla (si hay pagina)
+function mostrar(texto) {
+  if (typeof document !== "undefined") {
+    document.getElementById("resultado").value = texto;
   }
 }
 
-function operacion(tipoSigno) {//analiza que operacion se va a realizar
-  if (!signoOcupado) {//solo acepta 2 cantidades
-    pulsoSigno = true;//la primer cantidad llego a su fin
-    document.getElementById("resultado").value = tipoSigno;//se muestra el signo
-    signo = tipoSigno;//se guarda el signo
+// Redondea para evitar 0.1+0.2=0.30000000000000004; devuelve null si no es finito
+function formatear(numero) {
+  if (typeof numero !== "number" || !isFinite(numero)) {
+    return null;
+  }
+  return String(Number(numero.toPrecision(12)));
+}
+
+// Operacion binaria; devuelve null si no se puede (division entre cero o resultado no finito)
+function calcular(a, operador, b) {
+  var total;
+  if (operador === "+") {
+    total = a + b;
+  } else if (operador === "-") {
+    total = a - b;
+  } else if (operador === "*") {
+    total = a * b;
+  } else if (operador === "/") {
+    if (b === 0) {
+      return null;
+    }
+    total = a / b;
   } else {
-    alert("debe pulsar antes igual");//alerta
+    return null;
+  }
+  return isFinite(total) ? total : null;
+}
+
+// Factorial; devuelve null si n no es entero entre 0 y MAX_FACTORIAL
+function factorial(n) {
+  if (typeof n !== "number" || !isFinite(n) || n < 0 || n !== Math.floor(n) || n > MAX_FACTORIAL) {
+    return null;
+  }
+  var total = 1;
+  for (var i = 2; i <= n; i++) {
+    total = total * i;
+  }
+  return total;
+}
+
+function mostrarError() {
+  acumulado = null;
+  signo = null;
+  entrada = "";
+  reemplazar = false;
+  enError = true;
+  mostrar("Error");
+}
+
+function numeroNuevo(digito) {//captura los numeros
+  if (enError) {
+    borrarC();
+  }
+  if (reemplazar) {//despues de un resultado se empieza un numero nuevo
+    acumulado = null;
+    entrada = "";
+    reemplazar = false;
+  }
+  if (entrada.replace("-", "").length >= MAX_DIGITOS) {
+    return;
+  }
+  entrada = (entrada === "0") ? String(digito) : entrada + digito;//evita ceros a la izquierda
+  mostrar(entrada);
+}
+
+function operacion(tipoSigno) {//analiza que operacion se va a realizar
+  if (enError) {
+    return;
+  }
+  if (tipoSigno === "!") {
+    aplicarFactorial();
+    return;
+  }
+  if (entrada !== "") {
+    var actual = parseFloat(entrada);
+    if (signo !== null && acumulado !== null) {//encadena: resuelve lo pendiente
+      var parcial = calcular(acumulado, signo, actual);
+      if (parcial === null) {
+        mostrarError();
+        return;
+      }
+      acumulado = parcial;
+    } else {
+      acumulado = actual;
+    }
+    entrada = "";
+  } else if (acumulado === null) {
+    return;//no hay primer numero
+  }
+  reemplazar = false;
+  signo = tipoSigno;
+  mostrar(tipoSigno);
+}
+
+function aplicarFactorial() {
+  if (entrada !== "") {//factorial del numero que se esta escribiendo
+    var f = factorial(parseFloat(entrada));
+    if (f === null) {
+      mostrarError();
+      return;
+    }
+    entrada = formatear(f);
+    mostrar(entrada);
+  } else if (signo === null && acumulado !== null) {//factorial del ultimo resultado
+    var g = factorial(acumulado);
+    if (g === null) {
+      mostrarError();
+      return;
+    }
+    acumulado = g;
+    reemplazar = true;
+    mostrar(formatear(g));
   }
 }
 
 function resultados() {//realiza la operacion y muestra el resultado
-  primerNumero = parseFloat(primerNumero);//se asigna el numero como flotante
-  segundoNumero = parseFloat(segundoNumero);//se asigna el numero como flotante
-  if (isNaN(primerNumero) || isNaN(segundoNumero)) {//verifica que no falten cantidades
-    if (signo == "!") {//operacion factorial
-      var total = 1;
-      for (i=1; i<=primerNumero; i++) {
-        total = total * i;
-      }
-      document.getElementById("resultado").value = total;//se imprime el total
-    }
-  } else {
-    let total;//variable local
-    if (signo == "+") {//operacion suma
-      total = primerNumero + segundoNumero;
-    } else if (signo == "-") {//operacion resta
-      total = primerNumero - segundoNumero;
-    } else if (signo == "*") {//operacion multiplicacion
-      total = primerNumero * segundoNumero;
-    } else if (signo == "/") {//operacion division
-      if (segundoNumero === 0) {
-        document.getElementById("resultado").value = "Error";
-        primerNumero = segundoNumero = false;
-        signo = pulsoSigno = signoOcupado = false;
-        return;
-      }
-      total = primerNumero / segundoNumero;
-    }
-    document.getElementById("resultado").value = total;//se imprime el total
-    primerNumero = total;//se guarda el total como primer numero
-    segundoNumero = false;//se resetean  las demas variables
-    signo = pulsoSigno = signoOcupado = false;
+  if (enError || signo === null || acumulado === null || entrada === "") {
+    return;
   }
+  var total = calcular(acumulado, signo, parseFloat(entrada));
+  if (total === null) {
+    mostrarError();
+    return;
+  }
+  acumulado = total;
+  entrada = "";
+  signo = null;
+  reemplazar = true;
+  mostrar(formatear(total));
 }
 
 function borrarC() {//se resetean todas las variables
-  document.getElementById("resultado").value = "";
-  primerNumero = segundoNumero = false;
-  signo = pulsoSigno = signoOcupado = false;
+  acumulado = null;
+  signo = null;
+  entrada = "";
+  reemplazar = false;
+  enError = false;
+  mostrar("");
 }
 
 function retroceso() {//borra el ultimo caracter
-  let actual = document.getElementById("resultado").value;//obtiene el valor que esta en resultado
-  document.getElementById("resultado").value 
-  = actual.slice(0,actual.length - 1);//le asigna el nuevo valor 
-  if (segundoNumero) {//se verfiia si el segundo valor tienen valor
-    segundoNumero = document.getElementById("resultado").value;//si no es false es porque ya tiene valores
-  } else {
-    primerNumero = document.getElementById("resultado").value;//si es falso aun no tiene no se esta capturando la segunda cantidad
+  if (enError) {
+    borrarC();
+    return;
   }
+  if (entrada === "" && signo !== null) {//se quita el operador y se vuelve al primer numero
+    signo = null;
+    entrada = formatear(acumulado);
+    acumulado = null;
+    mostrar(entrada);
+    return;
+  } else if (entrada === "" && acumulado !== null) {//se edita el ultimo resultado
+    entrada = formatear(acumulado);
+    acumulado = null;
+    reemplazar = false;
+  }
+  entrada = entrada.slice(0, -1);
+  if (entrada === "-") {
+    entrada = "";
+  }
+  mostrar(entrada);
+}
+
+// Para el chequeo en Node
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    calcular: calcular, factorial: factorial, formatear: formatear,
+    numeroNuevo: numeroNuevo, operacion: operacion, resultados: resultados,
+    borrarC: borrarC, retroceso: retroceso,
+    pantalla: function () { return enError ? "Error" : (entrada !== "" ? entrada : (signo !== null ? signo : (acumulado !== null ? formatear(acumulado) : ""))); }
+  };
 }
