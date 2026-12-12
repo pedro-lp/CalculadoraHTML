@@ -112,3 +112,7 @@ footer{
   font-size: 14px;
   color: #fff;
 }
+
+.centrado {/*se centra el texto (sustituye al atributo align)*/
+  text-align: center;
+}
