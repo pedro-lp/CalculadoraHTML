@@ -1,0 +1,22 @@
+# Calculadora
+
+> Calculadora web sencilla en HTML, CSS y JavaScript puro: suma, resta, multiplicación, división y factorial.
+
+Proyecto de aprendizaje de un desarrollador independiente en México, publicado como sitio estático en Vercel. No usa dependencias ni servidor; todo el cálculo se hace en el navegador y no se guarda ningún dato.
+
+## Qué hace el sitio
+
+- Operaciones con dos números: suma, resta, multiplicación y división, con encadenamiento (1+2+3=).
+- Factorial de números enteros de 0 a 170.
+- Botones de limpiar (C), igual (=) y retroceso.
+- Muestra "Error" en división entre cero y factorial inválido.
+- Interfaz en español.
+
+## Enlaces públicos
+
+- [Calculadora en línea](https://calculadora-pedro-lp.vercel.app/): el sitio publicado.
+- [Código fuente en GitHub](https://github.com/pedro-lp/CalculadoraHTML): repositorio del proyecto.
+
+## English summary
+
+A simple calculator built with plain HTML, CSS and JavaScript (no dependencies), hosted as a static site on Vercel. It supports addition, subtraction, multiplication, division (with chaining) and factorial of integers from 0 to 170, shows "Error" for division by zero or an invalid factorial, and runs entirely in the browser. The interface is in Spanish. Made by an independent developer in Mexico.
