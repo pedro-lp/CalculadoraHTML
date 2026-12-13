@@ -45,4 +45,12 @@ assert.strictEqual(c.formatear(0.1 + 0.2), "0.3");
 assert.strictEqual(teclas("007"), "7");
 assert.strictEqual(teclas("1/3="), "0.333333333333");
 assert.strictEqual(teclas("5-9="), "-4");
+// Factorial escrito y digito siguiente
+assert.strictEqual(teclas("5!3"), "3");//el digito reemplaza al factorial
+assert.strictEqual(teclas("2+5!3="), "5");
+assert.strictEqual(teclas("5!+1="), "121");
+assert.strictEqual(teclas("170!<"), "");//notacion cientifica no se recorta
+assert.strictEqual(teclas("1/3=<"), "0.33333333333");
+// Retroceso hasta vaciar el segundo numero muestra el operador pendiente
+assert.strictEqual(teclas("12+3<"), "+");
 console.log("Todas las pruebas pasaron");
