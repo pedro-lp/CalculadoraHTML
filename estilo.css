@@ -116,3 +116,65 @@ footer{
 .centrado {/*se centra el texto (sustituye al atributo align)*/
   text-align: center;
 }
+
+/* ---- Cuadricula uniforme de 4 columnas (sobrescribe la distribucion anterior) ---- */
+.calculadora {
+  /*cuadricula: ancho total escala con la pantalla, celdas cuadradas iguales*/
+  --ancho: min(92vw, 380px);
+  --margen: 16px;
+  --sep: 10px;
+  --celda: calc((var(--ancho) - 2 * var(--margen) - 3 * var(--sep)) / 4);
+  box-sizing: border-box;
+  width: var(--ancho);
+  padding: var(--margen);
+  display: grid;
+  grid-template-columns: repeat(4, var(--celda));
+  grid-template-rows: auto repeat(5, var(--celda));
+  gap: var(--sep);
+}
+.teclas, .numeros, .numeros div, .operaciones, .botonesC {
+  /*los contenedores intermedios no participan: los botones caen directo en la cuadricula*/
+  display: contents;
+}
+.pantalla {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+#resultado {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+}
+.calculadora button, .numeros button, .operaciones button, .botonesC button {
+  /*mismo tamano, esquina, tipografia y espacio para todos*/
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  font-size: clamp(18px, 6vw, 28px);
+  font-weight: normal;
+  line-height: 1;
+  cursor: pointer;
+}
+#borrar { grid-area: 2 / 1; }
+#retroceso { grid-area: 2 / 2; }
+#factorial { grid-area: 2 / 3; }
+#division { grid-area: 2 / 4; }
+#n7 { grid-area: 3 / 1; }
+#n8 { grid-area: 3 / 2; }
+#n9 { grid-area: 3 / 3; }
+#multiplicacion { grid-area: 3 / 4; }
+#n4 { grid-area: 4 / 1; }
+#n5 { grid-area: 4 / 2; }
+#n6 { grid-area: 4 / 3; }
+#resta { grid-area: 4 / 4; }
+#n1 { grid-area: 5 / 1; }
+#n2 { grid-area: 5 / 2; }
+#n3 { grid-area: 5 / 3; }
+#suma { grid-area: 5 / 4; }
+#n0 { grid-area: 6 / 1 / 7 / 3; }
+#igual { grid-area: 6 / 3 / 7 / 5; }
