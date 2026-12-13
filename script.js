@@ -4,6 +4,7 @@ var signo = null;//operador pendiente (+ - * /) o null
 var entrada = "";//digitos que se estan escribiendo
 var reemplazar = false;//true cuando se muestra un resultado: el siguiente digito inicia numero nuevo
 var enError = false;//true cuando se muestra "Error"
+var entradaCalculada = false;//true cuando entrada viene de un factorial: el siguiente digito la reemplaza
 
 var MAX_DIGITOS = 15;//largo maximo de lo que se escribe
 var MAX_FACTORIAL = 170;//170! es el mayor factorial finito en JavaScript
@@ -60,6 +61,7 @@ function mostrarError() {
   signo = null;
   entrada = "";
   reemplazar = false;
+  entradaCalculada = false;
   enError = true;
   mostrar("Error");
 }
@@ -72,6 +74,10 @@ function numeroNuevo(digito) {//captura los numeros
     acumulado = null;
     entrada = "";
     reemplazar = false;
+  }
+  if (entradaCalculada) {//el factorial mostrado se reemplaza, no se le agregan digitos
+    entrada = "";
+    entradaCalculada = false;
   }
   if (entrada.replace("-", "").length >= MAX_DIGITOS) {
     return;
@@ -101,6 +107,7 @@ function operacion(tipoSigno) {//analiza que operacion se va a realizar
       acumulado = actual;
     }
     entrada = "";
+    entradaCalculada = false;
   } else if (acumulado === null) {
     return;//no hay primer numero
   }
@@ -117,6 +124,7 @@ function aplicarFactorial() {
       return;
     }
     entrada = formatear(f);
+    entradaCalculada = true;
     mostrar(entrada);
   } else if (signo === null && acumulado !== null) {//factorial del ultimo resultado
     var g = factorial(acumulado);
@@ -152,6 +160,7 @@ function borrarC() {//se resetean todas las variables
   entrada = "";
   reemplazar = false;
   enError = false;
+  entradaCalculada = false;
   mostrar("");
 }
 
@@ -171,11 +180,16 @@ function retroceso() {//borra el ultimo caracter
     acumulado = null;
     reemplazar = false;
   }
-  entrada = entrada.slice(0, -1);
+  entradaCalculada = false;
+  if (entrada.indexOf("e") >= 0) {//notacion cientifica: no se puede recortar un caracter sin cambiar el valor
+    entrada = "";
+  } else {
+    entrada = entrada.slice(0, -1);
+  }
   if (entrada === "-") {
     entrada = "";
   }
-  mostrar(entrada);
+  mostrar(entrada === "" && signo !== null ? signo : entrada);
 }
 
 // Para el chequeo en Node
