@@ -86,6 +86,29 @@ function numeroNuevo(digito) {//captura los numeros
   mostrar(entrada);
 }
 
+function punto() {//agrega el punto decimal
+  if (enError) {
+    borrarC();
+  }
+  if (reemplazar) {//despues de un resultado se empieza un numero nuevo
+    acumulado = null;
+    entrada = "";
+    reemplazar = false;
+  }
+  if (entradaCalculada) {//el factorial mostrado se reemplaza
+    entrada = "";
+    entradaCalculada = false;
+  }
+  if (entrada.indexOf(".") >= 0 || entrada.indexOf("e") >= 0) {//solo un punto por numero
+    return;
+  }
+  if (entrada.replace("-", "").length >= MAX_DIGITOS) {
+    return;
+  }
+  entrada = (entrada === "" || entrada === "-") ? entrada + "0." : entrada + ".";
+  mostrar(entrada);
+}
+
 function operacion(tipoSigno) {//analiza que operacion se va a realizar
   if (enError) {
     return;
@@ -196,7 +219,7 @@ function retroceso() {//borra el ultimo caracter
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     calcular: calcular, factorial: factorial, formatear: formatear,
-    numeroNuevo: numeroNuevo, operacion: operacion, resultados: resultados,
+    numeroNuevo: numeroNuevo, punto: punto, operacion: operacion, resultados: resultados,
     borrarC: borrarC, retroceso: retroceso,
     pantalla: function () { return enError ? "Error" : (entrada !== "" ? entrada : (signo !== null ? signo : (acumulado !== null ? formatear(acumulado) : ""))); }
   };

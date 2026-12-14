@@ -176,5 +176,6 @@ footer{
 #n2 { grid-area: 5 / 2; }
 #n3 { grid-area: 5 / 3; }
 #suma { grid-area: 5 / 4; }
-#n0 { grid-area: 6 / 1 / 7 / 3; }
+#n0 { grid-area: 6 / 1; }
+#punto { grid-area: 6 / 2; }
 #igual { grid-area: 6 / 3 / 7 / 5; }
