@@ -9,6 +9,7 @@ function teclas(secuencia) {//ej: "12+3=" ; ! es factorial, C limpia, < retroces
     else if (t === "=") c.resultados();
     else if (t === "C") c.borrarC();
     else if (t === "<") c.retroceso();
+    else if (t === ".") c.punto();
     else c.operacion(t);
   });
   return c.pantalla();
@@ -53,4 +54,26 @@ assert.strictEqual(teclas("170!<"), "");//notacion cientifica no se recorta
 assert.strictEqual(teclas("1/3=<"), "0.33333333333");
 // Retroceso hasta vaciar el segundo numero muestra el operador pendiente
 assert.strictEqual(teclas("12+3<"), "+");
+// Punto decimal
+assert.strictEqual(teclas("0.5"), "0.5");
+assert.strictEqual(teclas("12.75"), "12.75");
+assert.strictEqual(teclas("1.2.3"), "1.23");//no se permiten dos puntos
+assert.strictEqual(teclas("1..5"), "1.5");
+assert.strictEqual(teclas("1.5+2.25="), "3.75");
+assert.strictEqual(teclas("1.5+2.3.4="), "3.74");//segundo numero tambien limitado
+assert.strictEqual(teclas("."), "0.");//punto al inicio
+assert.strictEqual(teclas("5+."), "0.");//punto despues de operador
+assert.strictEqual(teclas("5+.5="), "5.5");
+assert.strictEqual(teclas("1+2=.5"), "0.5");//punto despues de resultado
+assert.strictEqual(teclas("1+2=.5+1="), "1.5");
+assert.strictEqual(teclas("5!.5"), "0.5");//punto despues de factorial
+assert.strictEqual(teclas("5/0=."), "0.");//se recupera despues del error
+assert.strictEqual(teclas("1.5<"), "1.");//retroceso borra el digito
+assert.strictEqual(teclas("1.5<<"), "1");//retroceso borra el punto
+assert.strictEqual(teclas("1.5<<."), "1.");//se puede reponer el punto
+assert.strictEqual(teclas("1.<2"), "12");
+assert.strictEqual(teclas("1.5<<.2"), "1.2");
+assert.strictEqual(teclas("5/2=<"), "2.");//edita resultado decimal
+assert.strictEqual(teclas("5/2=<<."), "2.");
+assert.strictEqual(teclas("0.1+0.2="), "0.3");
 console.log("Todas las pruebas pasaron");
