@@ -60,7 +60,7 @@ assert.strictEqual(teclas("12.75"), "12.75");
 assert.strictEqual(teclas("1.2.3"), "1.23");//no se permiten dos puntos
 assert.strictEqual(teclas("1..5"), "1.5");
 assert.strictEqual(teclas("1.5+2.25="), "3.75");
-assert.strictEqual(teclas("1.5+2.3.4="), "3.74");//segundo numero tambien limitado
+assert.strictEqual(teclas("1.5+2.3.4="), "3.84");//segundo numero tambien limitado
 assert.strictEqual(teclas("."), "0.");//punto al inicio
 assert.strictEqual(teclas("5+."), "0.");//punto despues de operador
 assert.strictEqual(teclas("5+.5="), "5.5");
