@@ -21,6 +21,9 @@ function formatear(numero) {
   if (typeof numero !== "number" || !isFinite(numero)) {
     return null;
   }
+  if (Math.floor(numero) === numero && Math.abs(numero) < 1e15) {//enteros de hasta 15 digitos: exactos
+    return String(numero);
+  }
   return String(Number(numero.toPrecision(12)));
 }
 

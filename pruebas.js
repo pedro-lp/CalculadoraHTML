@@ -76,4 +76,47 @@ assert.strictEqual(teclas("1.5<<.2"), "1.2");
 assert.strictEqual(teclas("5/2=<"), "2.");//edita resultado decimal
 assert.strictEqual(teclas("5/2=<<."), "2.");
 assert.strictEqual(teclas("0.1+0.2="), "0.3");
+// Enteros de hasta 15 digitos se muestran exactos (sin redondear a 12 cifras)
+assert.strictEqual(teclas("123456789012345+1="), "123456789012346");
+assert.strictEqual(teclas("999999999999999+0="), "999999999999999");
+assert.strictEqual(teclas("123456789012345*10="), "1234567890120000");//16 digitos: se redondea a 12 cifras significativas
+assert.strictEqual(teclas("15!"), "1307674368000");
+// Resultados sin basura
+assert.strictEqual(teclas("0.1-0.1="), "0");
+assert.strictEqual(teclas("4.35*100="), "435");
+assert.strictEqual(teclas("1.1*1.1="), "1.21");
+assert.strictEqual(teclas("1/3*3="), "1");
+assert.strictEqual(teclas("0.000001*0.000001="), "1e-12");//notacion cientifica
+assert.strictEqual(teclas("170!"), "7.25741561531e+306");
+assert.strictEqual(teclas("170!*1000="), "Error");//desborda
+assert.strictEqual(teclas("1+2=C"), "");//C limpia el resultado
+assert.strictEqual(teclas("5+3C7"), "7");//C limpia todo y se empieza de nuevo
+assert.strictEqual(teclas("5+3C+"), "");//C borra el primer numero
+assert.strictEqual(teclas("0/5="), "0");
+assert.strictEqual(teclas("5/0=="), "Error");
+assert.strictEqual(teclas("5/0=+"), "Error");//el error no se arrastra a nuevas operaciones
+assert.strictEqual(teclas("5/0=!"), "Error");
+assert.strictEqual(teclas("5/0=<"), "");//retroceso despues de error limpia
+assert.strictEqual(teclas("123456789012345678"), "123456789012345");//maximo 15 digitos
+assert.strictEqual(teclas("2*3*4="), "24");
+assert.strictEqual(teclas("10-3-2="), "5");
+assert.strictEqual(teclas("8/2/2="), "2");
+// SEO: etiquetas y archivos para buscadores
+var fs = require("fs");
+var html = fs.readFileSync("./index.html", "utf8");
+assert.ok(html.indexOf('<html lang="es">') >= 0);
+assert.ok(html.indexOf("<title>Calculadora web gratis con factorial y decimales</title>") >= 0);
+assert.ok(/<meta name="description" content="[^"]{60,}"/.test(html));
+assert.ok(html.indexOf('<link rel="canonical" href="https://calculadorahtml.pedrodev.uk/"') >= 0);
+assert.ok(html.indexOf('property="og:title"') >= 0 && html.indexOf('property="og:description"') >= 0);
+assert.ok(html.indexOf('property="og:url" content="https://calculadorahtml.pedrodev.uk/"') >= 0);
+var ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+assert.strictEqual(ld["@type"], "WebApplication");
+assert.strictEqual(ld.url, "https://calculadorahtml.pedrodev.uk/");
+assert.strictEqual(ld.inLanguage, "es");
+assert.strictEqual(String(ld.offers.price), "0");
+assert.strictEqual((html.match(/<h1/g) || []).length, 1);
+var robots = fs.readFileSync("./robots.txt", "utf8");
+assert.ok(robots.indexOf("Allow: /") >= 0 && robots.indexOf("Sitemap: https://calculadorahtml.pedrodev.uk/sitemap.xml") >= 0);
+assert.ok(fs.readFileSync("./sitemap.xml", "utf8").indexOf("<loc>https://calculadorahtml.pedrodev.uk/</loc>") >= 0);
 console.log("Todas las pruebas pasaron");
